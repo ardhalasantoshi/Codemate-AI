@@ -1,0 +1,188 @@
+// Code Quest Data
+
+const quests = [
+    {
+        id: 1,
+        title: "Hello World Adventure",
+        description: "Begin your coding journey by printing 'Hello, World!' in Python. Learn about basic syntax and output.",
+        difficulty: "Beginner",
+        language: "python",
+        initialCode: "# Write your first Python program here\n\n",
+        solution: "print('Hello, World!')",
+        hints: [
+            "Use the print() function to display text.",
+            "Remember to enclose your message in quotes.",
+            "Python is case-sensitive, so 'Print' won't work."
+        ],
+        tutorial: [
+            {
+                title: "What is Python?",
+                content: "Python is a high-level programming language known for its simplicity and readability. It's great for beginners!"
+            },
+            {
+                title: "The print() Function",
+                content: "The print() function displays text on the screen. It's one of the most basic and useful functions in Python."
+            },
+            {
+                title: "Strings and Quotes",
+                content: "Text in Python is called a string. You can create strings using single quotes ('') or double quotes (\"\")."
+            }
+        ],
+        points: 10,
+        badge: "First Steps"
+    },
+    {
+        id: 2,
+        title: "Variable Vault",
+        description: "Learn about variables by creating a simple calculator that adds two numbers.",
+        difficulty: "Beginner",
+        language: "python",
+        initialCode: "# Create variables and add them\n\n",
+        solution: "a = 5\nb = 3\nresult = a + b\nprint(result)",
+        hints: [
+            "Variables store values. Use = to assign values.",
+            "You can perform math operations like + for addition.",
+            "Print the result to see your calculation."
+        ],
+        tutorial: [
+            {
+                title: "What are Variables?",
+                content: "Variables are like containers that hold data. You can store numbers, text, or other types of information in them."
+            },
+            {
+                title: "Assignment Operator",
+                content: "The = symbol assigns a value to a variable. It's not the same as mathematical equality!"
+            },
+            {
+                title: "Basic Math Operations",
+                content: "Python supports +, -, *, / for addition, subtraction, multiplication, and division."
+            }
+        ],
+        points: 15,
+        badge: "Math Magician"
+    },
+    {
+        id: 3,
+        title: "Conditional Castle",
+        description: "Master if-else statements by creating a program that checks if a number is even or odd.",
+        difficulty: "Intermediate",
+        language: "python",
+        initialCode: "# Check if a number is even or odd\n\n",
+        solution: "num = 7\nif num % 2 == 0:\n    print('Even')\nelse:\n    print('Odd')",
+        hints: [
+            "Use if and else to make decisions.",
+            "The % operator gives the remainder of division.",
+            "Even numbers have a remainder of 0 when divided by 2."
+        ],
+        tutorial: [
+            {
+                title: "Conditional Statements",
+                content: "If-else statements allow your program to make decisions based on conditions."
+            },
+            {
+                title: "Comparison Operators",
+                content: "== checks for equality, != for inequality, > for greater than, < for less than."
+            },
+            {
+                title: "Modulo Operator",
+                content: "The % operator returns the remainder. It's useful for checking divisibility."
+            }
+        ],
+        points: 20,
+        badge: "Logic Lord"
+    },
+    {
+        id: 4,
+        title: "Loop Labyrinth",
+        description: "Navigate through loops by creating a program that prints numbers from 1 to 10.",
+        difficulty: "Intermediate",
+        language: "python",
+        initialCode: "# Print numbers from 1 to 10 using a loop\n\n",
+        solution: "for i in range(1, 11):\n    print(i)",
+        hints: [
+            "Use a for loop to repeat actions.",
+            "range(1, 11) generates numbers from 1 to 10.",
+            "Indent the print statement inside the loop."
+        ],
+        tutorial: [
+            {
+                title: "What are Loops?",
+                content: "Loops allow you to repeat code multiple times without writing it over and over."
+            },
+            {
+                title: "For Loops",
+                content: "For loops iterate over a sequence of items, like numbers in a range."
+            },
+            {
+                title: "Range Function",
+                content: "range(start, end) creates a sequence from start to end-1."
+            }
+        ],
+        points: 25,
+        badge: "Loop Master"
+    },
+    {
+        id: 5,
+        title: "Function Fortress",
+        description: "Build your own functions by creating a reusable greeting function.",
+        difficulty: "Advanced",
+        language: "python",
+        initialCode: "# Create a function that greets someone\n\n",
+        solution: "def greet(name):\n    return f'Hello, {name}!'\n\nprint(greet('Alice'))",
+        hints: [
+            "Use def to define a function.",
+            "Functions can take parameters and return values.",
+            "Use f-strings for string formatting."
+        ],
+        tutorial: [
+            {
+                title: "What are Functions?",
+                content: "Functions are reusable blocks of code that perform specific tasks."
+            },
+            {
+                title: "Defining Functions",
+                content: "Use the def keyword followed by the function name and parameters in parentheses."
+            },
+            {
+                title: "Return Statement",
+                content: "The return statement sends a value back from the function."
+            }
+        ],
+        points: 30,
+        badge: "Function Hero"
+    }
+];
+
+const errorCategories = {
+    syntax: {
+        name: "Syntax Error",
+        description: "Issues with the structure of your code that prevent it from running.",
+        examples: ["Missing colons", "Incorrect indentation", "Mismatched parentheses"]
+    },
+    logic: {
+        name: "Logic Error",
+        description: "The code runs but doesn't produce the expected result.",
+        examples: ["Wrong variable used", "Incorrect calculation", "Off-by-one errors"]
+    },
+    runtime: {
+        name: "Runtime Error",
+        description: "Errors that occur while the program is running.",
+        examples: ["Division by zero", "Accessing undefined variables", "Type mismatches"]
+    },
+    semantic: {
+        name: "Semantic Error",
+        description: "The code is syntactically correct but doesn't make sense in context.",
+        examples: ["Using wrong data types", "Misunderstanding problem requirements"]
+    }
+};
+
+const badges = [
+    "First Steps",
+    "Math Magician",
+    "Logic Lord",
+    "Loop Master",
+    "Function Hero",
+    "Bug Hunter",
+    "Code Wizard",
+    "Debugging Champion"
+];

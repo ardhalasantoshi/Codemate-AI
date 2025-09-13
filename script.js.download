@@ -1,0 +1,292 @@
+// Code Quest - Main JavaScript
+
+let currentQuest = null;
+let userProgress = {
+    completedQuests: [],
+    totalPoints: 0,
+    badges: [],
+    level: 1
+};
+
+// Load user progress from localStorage
+function loadProgress() {
+    const saved = localStorage.getItem('codeQuestProgress');
+    if (saved) {
+        userProgress = JSON.parse(saved);
+    }
+    updateUI();
+}
+
+// Save user progress to localStorage
+function saveProgress() {
+    localStorage.setItem('codeQuestProgress', JSON.stringify(userProgress));
+    updateUI();
+}
+
+// Update UI elements based on progress
+function updateUI() {
+    document.getElementById('completed-quests').textContent = userProgress.completedQuests.length;
+    document.getElementById('total-points').textContent = userProgress.totalPoints;
+    document.getElementById('level-display').textContent = `Level ${userProgress.level}`;
+
+    const progressPercent = (userProgress.completedQuests.length / quests.length) * 100;
+    document.getElementById('progress-fill').style.width = `${progressPercent}%`;
+
+    // Update badges
+    const badgesContainer = document.getElementById('badges-container');
+    badgesContainer.innerHTML = '';
+    userProgress.badges.forEach(badge => {
+        const badgeElement = document.createElement('div');
+        badgeElement.className = 'badge';
+        badgeElement.textContent = badge;
+        badgesContainer.appendChild(badgeElement);
+    });
+}
+
+// Load and display quests
+function loadQuests() {
+    const container = document.getElementById('quests-container');
+    container.innerHTML = '';
+
+    quests.forEach(quest => {
+        const questCard = document.createElement('div');
+        questCard.className = `quest-card ${userProgress.completedQuests.includes(quest.id) ? 'completed' : ''}`;
+        questCard.innerHTML = `
+            <h3>${quest.title}</h3>
+            <p>${quest.description}</p>
+            <p><strong>Difficulty:</strong> ${quest.difficulty}</p>
+            <p><strong>Points:</strong> ${quest.points}</p>
+        `;
+        questCard.addEventListener('click', () => startQuest(quest));
+        container.appendChild(questCard);
+    });
+}
+
+// Start a quest
+function startQuest(quest) {
+    currentQuest = quest;
+    document.getElementById('quest-selection').classList.add('hidden');
+    document.getElementById('code-editor-section').classList.remove('hidden');
+
+    document.getElementById('quest-title').textContent = quest.title;
+    document.getElementById('quest-description').textContent = quest.description;
+    document.getElementById('code-editor').value = quest.initialCode;
+
+    // Load tutorial
+    loadTutorial(quest.tutorial);
+}
+
+// Load tutorial steps
+function loadTutorial(tutorialSteps) {
+    const tutorialContent = document.getElementById('tutorial-content');
+    tutorialContent.innerHTML = '';
+
+    tutorialSteps.forEach((step, index) => {
+        const stepElement = document.createElement('div');
+        stepElement.className = 'tutorial-step';
+        stepElement.innerHTML = `
+            <h4>${step.title}</h4>
+            <p>${step.content}</p>
+        `;
+        tutorialContent.appendChild(stepElement);
+    });
+
+    document.getElementById('tutorial-section').classList.remove('hidden');
+}
+
+// Analyze code
+function analyzeCode() {
+    const code = document.getElementById('code-editor').value;
+    const resultDiv = document.getElementById('analysis-result');
+    const errorList = document.getElementById('error-list');
+    const suggestions = document.getElementById('suggestions');
+
+    errorList.innerHTML = '';
+    suggestions.innerHTML = '';
+
+    const errors = detectErrors(code, currentQuest.language);
+    const analysisSuggestions = generateSuggestions(code, currentQuest);
+
+    if (errors.length > 0) {
+        errors.forEach(error => {
+            const errorElement = document.createElement('div');
+            errorElement.className = 'error-item';
+            errorElement.innerHTML = `
+                <h4>${errorCategories[error.category].name}</h4>
+                <p>${error.message}</p>
+                <p><em>Why this matters:</em> ${errorCategories[error.category].description}</p>
+            `;
+            errorList.appendChild(errorElement);
+        });
+    } else {
+        errorList.innerHTML = '<p>No errors detected! Great job!</p>';
+    }
+
+    analysisSuggestions.forEach(suggestion => {
+        const suggestionElement = document.createElement('div');
+        suggestionElement.className = 'suggestion-item';
+        suggestionElement.innerHTML = `
+            <h4>💡 ${suggestion.title}</h4>
+            <p>${suggestion.content}</p>
+        `;
+        suggestions.appendChild(suggestionElement);
+    });
+
+    resultDiv.classList.remove('hidden');
+}
+
+// Simple error detection (mock AI analysis)
+function detectErrors(code, language) {
+    const errors = [];
+
+    if (language === 'python') {
+        // Check for common Python errors
+        if (code.includes('Print(') && !code.includes('print(')) {
+            errors.push({
+                category: 'syntax',
+                message: "Python is case-sensitive. Use 'print' with lowercase 'p'."
+            });
+        }
+
+        if (code.includes('if ') && !code.includes(':')) {
+            errors.push({
+                category: 'syntax',
+                message: "If statements need a colon (:) at the end."
+            });
+        }
+
+        if (code.includes('for ') && !code.includes(' in ')) {
+            errors.push({
+                category: 'syntax',
+                message: "For loops need 'in' to specify what to iterate over."
+            });
+        }
+
+        // Check for indentation issues (simplified)
+        const lines = code.split('\n');
+        for (let i = 0; i < lines.length; i++) {
+            if (lines[i].startsWith(' ') && !lines[i-1]?.endsWith(':')) {
+                errors.push({
+                    category: 'syntax',
+                    message: `Line ${i+1}: Unexpected indentation. Only indent after statements ending with ':'`
+                });
+                break;
+            }
+        }
+    }
+
+    return errors;
+}
+
+// Generate learning suggestions
+function generateSuggestions(code, quest) {
+    const suggestions = [];
+
+    if (quest.id === 1 && !code.includes('print')) {
+        suggestions.push({
+            title: "Try the print() function",
+            content: "The print() function is how you display output in Python. Try: print('Hello, World!')"
+        });
+    }
+
+    if (quest.id === 2 && !code.includes('=')) {
+        suggestions.push({
+            title: "Create variables",
+            content: "Variables store values. Try: a = 5"
+        });
+    }
+
+    if (quest.id === 3 && !code.includes('if')) {
+        suggestions.push({
+            title: "Use conditional statements",
+            content: "If-else statements help make decisions. Try: if condition: do something"
+        });
+    }
+
+    if (quest.id === 4 && !code.includes('for') && !code.includes('while')) {
+        suggestions.push({
+            title: "Use loops for repetition",
+            content: "Loops repeat code. Try: for i in range(10): print(i)"
+        });
+    }
+
+    if (quest.id === 5 && !code.includes('def')) {
+        suggestions.push({
+            title: "Define functions",
+            content: "Functions are reusable code blocks. Try: def my_function():"
+        });
+    }
+
+    // General suggestions
+    if (code.trim() === '') {
+        suggestions.push({
+            title: "Start coding!",
+            content: "Begin by writing some code in the editor above."
+        });
+    }
+
+    return suggestions;
+}
+
+// Submit quest
+function submitQuest() {
+    const code = document.getElementById('code-editor').value;
+    const solution = currentQuest.solution;
+
+    // Simple comparison (in real AI, this would be more sophisticated)
+    const isCorrect = code.replace(/\s/g, '') === solution.replace(/\s/g, '');
+
+    if (isCorrect) {
+        if (!userProgress.completedQuests.includes(currentQuest.id)) {
+            userProgress.completedQuests.push(currentQuest.id);
+            userProgress.totalPoints += currentQuest.points;
+
+            if (!userProgress.badges.includes(currentQuest.badge)) {
+                userProgress.badges.push(currentQuest.badge);
+            }
+
+            // Level up every 2 quests
+            if (userProgress.completedQuests.length % 2 === 0) {
+                userProgress.level++;
+            }
+
+            saveProgress();
+        }
+
+        alert(`🎉 Quest completed! You earned ${currentQuest.points} points and the "${currentQuest.badge}" badge!`);
+        returnToQuests();
+    } else {
+        alert('Not quite right. Try again or check the hints!');
+    }
+}
+
+// Get hint
+function getHint() {
+    if (currentQuest && currentQuest.hints.length > 0) {
+        const randomHint = currentQuest.hints[Math.floor(Math.random() * currentQuest.hints.length)];
+        alert(`💡 Hint: ${randomHint}`);
+    }
+}
+
+// Return to quest selection
+function returnToQuests() {
+    document.getElementById('code-editor-section').classList.add('hidden');
+    document.getElementById('tutorial-section').classList.add('hidden');
+    document.getElementById('quest-selection').classList.remove('hidden');
+    currentQuest = null;
+    loadQuests();
+}
+
+// Event listeners
+document.addEventListener('DOMContentLoaded', () => {
+    loadProgress();
+    loadQuests();
+
+    document.getElementById('analyze-btn').addEventListener('click', analyzeCode);
+    document.getElementById('hint-btn').addEventListener('click', getHint);
+    document.getElementById('submit-btn').addEventListener('click', submitQuest);
+    document.getElementById('next-tutorial-btn').addEventListener('click', () => {
+        // For now, just hide tutorial (could implement step-by-step)
+        document.getElementById('tutorial-section').classList.add('hidden');
+    });
+});
